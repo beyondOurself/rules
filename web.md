@@ -6,7 +6,8 @@
 2. **使用现代语法**：采用 ES6+ 语法，兼容现代浏览器（Chrome 90+, Firefox 88+, Safari 14+, Edge 90+）
 3. **Vue 组件化开发**：将功能封装成独立、可复用的组件
 4. **代码简洁高效**：遵循 DRY 原则，减少冗余，提高代码质量
-5. **遵循行业规范**：参考 [LoongZero 前端开发规范](https://doc.loongzero.com/get-started/)
+5. **CSS 样式优先级**：**如果项目使用了 Tailwind CSS、UnoCSS 等原子化 CSS 库，优先使用原子化 CSS 写法；否则使用传统 CSS 规范（BEM 命名、scoped 样式等）**
+6. **遵循行业规范**：参考 [LoongZero 前端开发规范](https://doc.loongzero.com/get-started/)
 
 ---
 
@@ -289,6 +290,133 @@ function processData(data) {
 
 ## 6. CSS 规范
 
+### 6.0 原子化 CSS 优先级规则
+
+**重要：优先使用原子化 CSS 框架**
+
+- **如果项目使用了 Tailwind CSS、UnoCSS 等原子化 CSS 库，优先使用原子化 CSS 的写法**
+- **如果项目没有使用原子化 CSS 库，则使用传统的 CSS 规范写法（BEM 命名、scoped 样式等）**
+
+#### 6.0.1 原子化 CSS 写法（Tailwind CSS / UnoCSS）
+
+```vue
+<!-- ✅ 推荐：使用原子化 CSS -->
+<template>
+  <div class="flex flex-col p-5 rounded-lg bg-white shadow-md hover:shadow-lg transition-shadow">
+    <div class="flex items-center justify-center mb-4 relative">
+      <img 
+        :src="avatar" 
+        :alt="name" 
+        class="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
+      />
+      <span v-if="isVip" class="absolute top-0 right-0 px-2 py-1 bg-red-500 text-white text-xs rounded-full">
+        VIP
+      </span>
+    </div>
+    <div class="text-center mb-4">
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">{{ name }}</h3>
+      <p class="text-sm text-gray-500 mb-3">{{ email }}</p>
+    </div>
+    <div class="flex gap-2 justify-center">
+      <button class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors">
+        编辑
+      </button>
+      <button class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors">
+        删除
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 组件逻辑
+</script>
+```
+
+#### 6.0.2 传统 CSS 写法（无原子化 CSS 库时）
+
+```vue
+<!-- ✅ 推荐：使用传统 CSS（项目未使用原子化 CSS 时） -->
+<template>
+  <div class="user-card">
+    <div class="user-card__header">
+      <img :src="avatar" :alt="name" class="user-card__avatar" />
+    </div>
+    <div class="user-card__body">
+      <h3 class="user-card__name">{{ name }}</h3>
+      <p class="user-card__email">{{ email }}</p>
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 组件逻辑
+</script>
+
+<style scoped>
+.user-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.user-card__header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.user-card__avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+</style>
+```
+
+#### 6.0.3 混合使用（特殊情况）
+
+```vue
+<!-- ✅ 推荐：原子化 CSS + 少量自定义样式 -->
+<template>
+  <div class="flex items-center p-4 custom-card">
+    <!-- 使用原子化 CSS 处理布局和基础样式 -->
+    <div class="w-12 h-12 rounded-full bg-gray-200"></div>
+    <div class="ml-4 flex-1">
+      <h3 class="text-lg font-semibold">{{ title }}</h3>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+/* 仅在需要复杂样式或动画时使用自定义 CSS */
+.custom-card {
+  /* 复杂的动画或特殊效果 */
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+</style>
+```
+
+**判断项目是否使用原子化 CSS 的方法：**
+- 检查 `package.json` 中是否包含 `tailwindcss`、`unocss` 等依赖
+- 检查项目根目录是否有 `tailwind.config.js`、`uno.config.js` 等配置文件
+- 检查 `main.js` 或入口文件中是否导入了原子化 CSS 的样式文件
+
 ### 6.1 命名规范
 
 - 使用 BEM 命名规范或语义化命名
@@ -483,6 +611,7 @@ const HeavyComponent = () => import('@/components/HeavyComponent.vue');
 2. ✅ 使用 ES6+ 语法，兼容现代浏览器
 3. ✅ Vue 组件独立、可复用
 4. ✅ 代码简洁高效，无冗余
-5. ✅ 遵循以上所有规范要求
+5. ✅ **CSS 样式优先级：如果项目使用了 Tailwind CSS、UnoCSS 等原子化 CSS 库，优先使用原子化 CSS 写法；否则使用传统 CSS 规范（BEM 命名、scoped 样式等）**
+6. ✅ 遵循以上所有规范要求
 
 参考文档：[LoongZero 前端开发规范](https://doc.loongzero.com/get-started/)
